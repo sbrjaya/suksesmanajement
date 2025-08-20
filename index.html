@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator NIP & Kartu Karyawan - PT Sukses Batindo Resources & PT Pandawa Jaya Bersatu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.3/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3730a3 50%, #1e40af 100%);
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .card-shadow {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+        }
+        
+        .id-card {
+            width: 340px;
+            height: 214px;
+            border-radius: 12px;
+
+            width: 1020px;
+            height: 642px;
+            transform-origin: top left;
+        }
+        
+        .employee-photo {
+            width: 80px;
+            height: 100px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .company-logo {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+        }
+        
+        .qr-code {
+            width: 60px;
+            height: 60px;
+        }
+        
+        .photo-controls {
+            display: none;
+        }
+        
+        .photo-controls.active {
+            display: block;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+        
+        .nav-item {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-item.active {
+            background: rgba(59, 130, 246, 0.3);
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .input-glow:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        }
+        
+        @media (max-width: 768px) {
+            .id-card {
+                width: 280px;
+                height: 176px;
+            }
+            
+            .employee-photo {
+                width: 60px;
+                height: 75px;
+            }
+            
+            .company-logo {
+                width: 35px;
+                height: 35px;
+            }
+            
+            .qr-code {
+                width: 45px;
+                height: 45px;
+            }
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(147, 51, 234, 0.1));
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        
+        .success-alert {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(22, 163, 74, 0.1));
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #16a34a;
+        }
+        
+        .error-alert {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(220, 38, 38, 0.1));
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #dc2626;
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <!-- Header -->
+    <header class="glass-effect border-b border-white/20">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center">
+                        <span class="text-2xl">🏢</span>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-white">Generator NIP & Kartu Karyawan</h1>
+                        <p class="text-sm text-white/70">PT Sukses Batindo Resources & PT Pandawa Jaya Bersatu</p>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-4">
+                    <div class="text-white/70 text-sm">
+                        <span id="currentDate"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-4 py-8">
+        <div class="grid lg:grid-cols-4 gap-8">
+            <!-- Sidebar Navigation -->
+            <div class="lg:col-span-1">
+                <div class="glass-effect rounded-2xl p-6 card-shadow sticky top-8">
+                    <h2 class="text-lg font-semibold text-white mb-6">📋 Menu Navigasi</h2>
+                    <nav class="space-y-2">
+                        <div class="nav-item active rounded-lg p-3" data-page="dashboard">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-xl">📊</span>
+                                <span class="text-white font-medium">Dashboard</span>
+                            </div>
+                        </div>
+                        <div class="nav-item rounded-lg p-3" data-page="generate-nip">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-xl">🆔</span>
+                                <span class="text-white font-medium">Generator NIP</span>
+                            </div>
+                        </div>
+                        <div class="nav-item rounded-lg p-3" data-page="create-card">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-xl">🎨</span>
+                                <span class="text-white font-medium">Buat Kartu</span>
+                            </div>
+                        </div>
+                        <div class="nav-item rounded-lg p-3" data-page="database">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-xl">💾</span>
+                                <span class="text-white font-medium">Database</span>
+                            </div>
+                        </div>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="lg:col-span-3">
+                <!-- Dashboard Page -->
+                <div id="dashboard-page" class="page-content fade-in">
+                    <div class="glass-effect rounded-2xl p-8 card-shadow mb-8">
+                        <h2 class="text-3xl font-bold text-white mb-4">🏠 Dashboard</h2>
+                        <p class="text-white/80 mb-6">Selamat datang di sistem manajemen karyawan. Pilih menu di samping untuk memulai.</p>
+                        
+                        <!-- Statistics -->
+                        <div class="grid md:grid-cols-3 gap-6 mb-8">
+                            <div class="stats-card rounded-xl p-6">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-white/70 text-sm">Total Karyawan</p>
+                                        <p class="text-2xl font-bold text-white" id="totalEmployees">0</p>
+                                    </div>
+                                    <div class="text-3xl">👥</div>
+                                </div>
+                            </div>
+                            <div class="stats-card rounded-xl p-6">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-white/70 text-sm">NIP Dibuat Hari Ini</p>
+                                        <p class="text-2xl font-bold text-white" id="todayNIPs">0</p>
+                                    </div>
+                                    <div class="text-3xl">🆕</div>
+                                </div>
+                            </div>
+                            <div class="stats-card rounded-xl p-6">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-white/70 text-sm">Kartu Dibuat</p>
+                                        <p class="text-2xl font-bold text-white" id="cardsCreated">0</p>
+                                    </div>
+                                    <div class="text-3xl">🎨</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="glass-effect rounded-xl p-6 cursor-pointer hover:bg-white/20 transition-all" onclick="showPage('generate-nip')">
+                                <div class="flex items-center space-x-4">
+                                    <div class="text-4xl">🆔</div>
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-white">Buat NIP Baru</h3>
+                                        <p class="text-white/70 text-sm">Generate NIP karyawan dengan format resmi</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="glass-effect rounded-xl p-6 cursor-pointer hover:bg-white/20 transition-all" onclick="showPage('create-card')">
+                                <div class="flex items-center space-x-4">
+                                    <div class="text-4xl">🎨</div>
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-white">Buat Kartu Karyawan</h3>
+                                        <p class="text-white/70 text-sm">Desain kartu karyawan profesional</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generate NIP Page -->
+                <div id="generate-nip-page" class="page-content hidden">
+                    <div class="glass-effect rounded-2xl p-8 card-shadow">
+                        <h2 class="text-3xl font-bold text-white mb-6">🆔 Generator NIP Karyawan</h2>
+                        
+                        <form id="nipForm" class="space-y-6">
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-white/90 font-medium mb-2">Nama Lengkap *</label>
+                                    <input type="text" id="employeeName" placeholder="Masukkan nama lengkap" class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/50 input-glow focus:outline-none" required>
+                                </div>
+                                <div>
+                                    <label class="block text-white/90 font-medium mb-2">Perusahaan *</label>
+                                    <select id="company" class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white input-glow focus:outline-none" required>
+                                        <option value="">Pilih Perusahaan</option>
+                                        <option value="11">PT Sukses Batindo Resources</option>
+                                        <option value="22">PT Pandawa Jaya Bersatu</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-white/90 font-medium mb-2">Divisi/Bidang *</label>
+                                    <select id="division" class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white input-glow focus:outline-none" required>
+                                        <option value="">Pilih Divisi</option>
+                                        <option value="01">Finance</option>
+                                        <option value="02">Procurement</option>
+                                        <option value="03">HR/Admin/Sekretaris</option>
+                                        <option value="04">IT</option>
+                                        <option value="05">Operasional</option>
+                                        <option value="06">Marketing</option>
+                                        <option value="07">Legal</option>
+                                        <option value="08">Direktur</option>
+                                        <option value="09">Komisaris</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-white/90 font-medium mb-2">Jabatan *</label>
+                                    <input type="text" id="position" placeholder="Contoh: Manager Finance" class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/50 input-glow focus:outline-none" required>
+                                </div>
+                            </div>
+
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-white/90 font-medium mb-2">Tanggal Masuk *</label>
+                                    <input type="date" id="joinDate" class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white input-glow focus:outline-none" required>
+                                </div>
+                                <div>
+                                    <label class="block text-white/90 font-medium mb-2">Lokasi Kerja *</label>
+                                    <select id="location" class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white input-glow focus:outline-none" required>
+                                        <option value="">Pilih Lokasi</option>
+                                        <option value="6301">Martapura</option>
+                                        <option value="6271">Banjarmasin</option>
+                                        <option value="6171">Balikpapan</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-white/90 font-medium mb-2">Bank (Opsional)</label>
+                                    <select id="bankName" class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white input-glow focus:outline-none">
+                                        <option value="">Pilih Bank</option>
+                                        <option value="BCA">Bank Central Asia (BCA)</option>
+                                        <option value="BNI">Bank Negara Indonesia (BNI)</option>
+                                        <option value="BRI">Bank Rakyat Indonesia (BRI)</option>
+                                        <option value="Mandiri">Bank Mandiri</option>
+                                        <option value="CIMB">CIMB Niaga</option>
+                                        <option value="Danamon">Bank Danamon</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-white/90 font-medium mb-2">Nomor Rekening (Opsional)</label>
+                                    <input type="text" id="accountNumber" placeholder="1234567890" class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/50 input-glow focus:outline-none">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full btn-primary text-white font-semibold py-4 px-6 rounded-lg">
+                                🎯 Generate NIP Karyawan
+                            </button>
+                        </form>
+
+                        <!-- Generated NIP Display -->
+                        <div id="nipResult" class="hidden mt-8 p-6 rounded-xl success-alert">
+                            <h3 class="text-lg font-semibold mb-4">✅ NIP Berhasil Dibuat!</h3>
+                            <div class="bg-white/10 rounded-lg p-4 mb-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-white font-mono text-xl" id="generatedNIP"></span>
+                                    <button id="copyNIP" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
+                                        📋 Salin
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="grid md:grid-cols-2 gap-4 text-sm">
+                                <div>
+                                    <p><strong>Nama:</strong> <span id="resultName"></span></p>
+                                    <p><strong>Jabatan:</strong> <span id="resultPosition"></span></p>
+                                    <p><strong>Divisi:</strong> <span id="resultDivision"></span></p>
+                                </div>
+                                <div>
+                                    <p><strong>Perusahaan:</strong> <span id="resultCompany"></span></p>
+                                    <p><strong>Lokasi:</strong> <span id="resultLocation"></span></p>
+                                    <p><strong>Tanggal Masuk:</strong> <span id="resultJoinDate"></span></p>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex space-x-4">
+                                <button onclick="showPage('create-card')" class="btn-primary px-6 py-2 rounded-lg text-white">
+                                    🎨 Buat Kartu Karyawan
+                                </button>
+                                <button onclick="resetNIPForm()" class="px-6 py-2 bg-white/20 text-white rounded-lg hover:bg-white/30 transition-colors">
+                                    🔄 Buat NIP Lagi
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Create Card Page -->
+                <div id="create-card-page" class="page-content hidden">
+                    <div class="grid lg:grid-cols-2 gap-8">
+                        <!-- Card Form -->
+                        <div class="glass-effect rounded-2xl p-8 card-shadow">
+                            <h2 class="text-2xl font-bold text-white mb-6">🎨 Buat Kartu Karyawan</h2>
+                            
+                            <!-- Employee Selection -->
+                            <div class="mb-6">
+                                <label class="block text-white/90 font-medium mb-2">Pilih Karyawan</label>
+                                <select id="employeeSelect" class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white input-glow focus:outline-none">
+                                    <option value="">Pilih karyawan dari database</option>
+                                </select>
+                            </div>
+
+                            <!-- Photo Upload -->
+                            <div class="mb-6">
+                                <label class="block text-white/90 font-medium mb-2">Foto Karyawan</label>
+                                <input type="file" id="employeePhoto" accept="image/*" class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-white/20 file:text-white hover:file:bg-white/30 input-glow focus:outline-none">
+                                
+                                <!-- Photo Controls -->
+                                <div id="photoControls" class="photo-controls mt-4 space-y-4">
+                                    <div>
+                                        <label class="block text-white/90 font-medium mb-2">Ukuran Foto</label>
+                                        <input type="range" id="photoScale" min="0.5" max="2" step="0.1" value="1" class="w-full">
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-white/90 font-medium mb-2">Posisi X</label>
+                                            <input type="range" id="photoX" min="-50" max="50" value="0" class="w-full">
+                                        </div>
+                                        <div>
+                                            <label class="block text-white/90 font-medium mb-2">Posisi Y</label>
+                                            <input type="range" id="photoY" min="-50" max="50" value="0" class="w-full">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Logo Upload -->
+                            <div class="mb-6">
+                                <label class="block text-white/90 font-medium mb-2">Logo Perusahaan</label>
+                                <input type="file" id="companyLogo" accept="image/png" class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-white/20 file:text-white hover:file:bg-white/30 input-glow focus:outline-none">
+                            </div>
+
+                            <!-- QR Code Toggle -->
+                            <div class="mb-6">
+                                <label class="flex items-center space-x-3">
+                                    <input type="checkbox" id="includeQR" checked class="w-5 h-5 text-blue-600 bg-white/10 border-white/20 rounded focus:ring-blue-500">
+                                    <span class="text-white/90 font-medium">Sertakan QR Code</span>
+                                </label>
+                            </div>
+
+                            <!-- Generate Button -->
+                            <button id="generateCard" class="w-full btn-primary text-white font-semibold py-4 px-6 rounded-lg" disabled>
+                                🎨 Generate Kartu Karyawan
+                            </button>
+                        </div>
+
+                        <!-- Card Preview -->
+                        <div class="glass-effect rounded-2xl p-8 card-shadow">
+                            <h2 class="text-2xl font-bold text-white mb-6">👁️ Preview Kartu</h2>
+                            
+                            <!-- Card Display -->
+                            <div class="flex flex-col items-center space-y-6">
+                                <!-- Front Card -->
+                                <div>
+                                    <h3 class="text-white/90 font-medium mb-2 text-center">Depan</h3>
+                                    <div id="cardFront" class="id-card">
+                                        <div class="absolute inset-0 p-4 flex flex-col justify-between text-white">
+                                            <div class="flex justify-between items-start">
+                                                <div class="flex items-center space-x-2">
+                                                    <div id="logoContainer" class="company-logo bg-white/20 rounded flex items-center justify-center text-xs">LOGO</div>
+                                                    <div>
+                                                        <div class="text-xs font-bold" id="companyNameFront">PERUSAHAAN</div>
+                                                        <div class="text-xs opacity-80">EMPLOYEE ID</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="flex items-center space-x-3">
+                                                <div id="photoContainer" class="employee-photo bg-white/20 flex items-center justify-center text-xs">FOTO</div>
+                                                <div class="flex-1 min-w-0">
+                                                    <div class="text-sm font-bold truncate" id="employeeNameCard">NAMA KARYAWAN</div>
+                                                    <div class="text-xs opacity-90 truncate" id="positionCard">JABATAN</div>
+                                                    <div class="text-xs opacity-80 truncate" id="divisionCard">DIVISI</div>
+                                                    <div class="text-xs font-mono mt-1" id="nipCard">XX-XX-XXXX-XXXX-XXXX-X</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Back Card -->
+                                <div>
+                                    <h3 class="text-white/90 font-medium mb-2 text-center">Belakang</h3>
+                                    <div id="cardBack" class="id-card">
+                                        <div class="absolute inset-0 p-4 flex flex-col justify-between text-white">
+                                            <div>
+                                                <div class="text-sm font-bold mb-2" id="companyNameBack">PERUSAHAAN</div>
+                                                <div class="text-xs opacity-80 leading-relaxed">
+                                                    Jalan Rahayu No. 33D RT/RW. 009/004<br>
+                                                    Kode Pos 70613, Kel. Sungai Paring<br>
+                                                    Kec. Martapura, Kab. Banjar<br>
+                                                    Provinsi Kalimantan Selatan
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="flex justify-between items-end">
+                                                <div>
+                                                    <div class="text-xs opacity-80">Tanggal Terbit:</div>
+                                                    <div class="text-xs font-semibold" id="issueDate"></div>
+                                                    <div class="text-xs opacity-80 mt-2">Pejabat Berwenang</div>
+                                                    <div class="text-xs">________________</div>
+                                                </div>
+                                                <div id="qrContainer" class="qr-code bg-white/20 rounded flex items-center justify-center text-xs">QR</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Export Buttons -->
+                            <div id="exportButtons" class="hidden mt-6 grid grid-cols-2 gap-4">
+                                <button id="exportPDF" class="btn-primary text-white font-semibold py-3 px-4 rounded-lg">
+                                    📄 Export PDF
+                                </button>
+                                <button id="exportPNG" class="btn-primary text-white font-semibold py-3 px-4 rounded-lg">
+                                    🖼️ Export PNG
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Database Page -->
+                <div id="database-page" class="page-content hidden">
+                    <div class="glass-effect rounded-2xl p-8 card-shadow">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-3xl font-bold text-white">💾 Database Karyawan</h2>
+                            <div class="flex space-x-4">
+                                <button id="exportCSV" class="btn-primary px-6 py-2 rounded-lg text-white">
+                                    📊 Export CSV
+                                </button>
+                                <button id="exportExcel" class="btn-primary px-6 py-2 rounded-lg text-white">
+                                    📈 Export Excel
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Search -->
+                        <div class="mb-6">
+                            <input type="text" id="searchEmployee" placeholder="Cari berdasarkan nama atau NIP..." class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/50 input-glow focus:outline-none">
+                        </div>
+
+                        <!-- Employee Table -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-white">
+                                <thead>
+                                    <tr class="border-b border-white/20">
+                                        <th class="text-left py-3 px-4">NIP</th>
+                                        <th class="text-left py-3 px-4">Nama</th>
+                                        <th class="text-left py-3 px-4">Jabatan</th>
+                                        <th class="text-left py-3 px-4">Divisi</th>
+                                        <th class="text-left py-3 px-4">Perusahaan</th>
+                                        <th class="text-left py-3 px-4">Tanggal Masuk</th>
+                                        <th class="text-left py-3 px-4">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="employeeTableBody">
+                                    <tr>
+                                        <td colspan="7" class="text-center py-8 text-white/50">Belum ada data karyawan</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Alerts -->
+    <div id="alertContainer" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <script>
+        // Global variables
+        let employees = JSON.parse(localStorage.getItem('employees') || '[]');
+        let currentEmployee = null;
+        let employeePhotoUrl = null;
+        let companyLogoUrl = null;
+        let photoScale = 1;
+        let photoX = 0;
+        let photoY = 0;
+
+        // Division and location mappings
+        const divisionNames = {
+            '01': 'Finance',
+            '02': 'Procurement',
+            '03': 'HR/Admin/Sekretaris',
+            '04': 'IT',
+            '05': 'Operasional',
+            '06': 'Marketing',
+            '07': 'Legal',
+            '08': 'Direktur',
+            '09': 'Komisaris'
+        };
+
+        const companyNames = {
+            '11': 'PT Sukses Batindo Resources',
+            '22': 'PT Pandawa Jaya Bersatu'
+        };
+
+        const locationNames = {
+            '6301': 'Martapura',
+            '6271': 'Banjarmasin',
+            '6171': 'Balikpapan'
+        };
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCurrentDate();
+            updateStatistics();
+            updateEmployeeSelect();
+            updateEmployeeTable();
+            setupEventListeners();
+        });
+
+        // Update current date
+        function updateCurrentDate() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('id-ID', options);
+            document.getElementById('issueDate').textContent = now.toLocaleDateString('id-ID');
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            const today = new Date().toDateString();
+            const todayEmployees = employees.filter(emp => new Date(emp.createdAt).toDateString() === today);
+            
+            document.getElementById('totalEmployees').textContent = employees.length;
+            document.getElementById('todayNIPs').textContent = todayEmployees.length;
+            document.getElementById('cardsCreated').textContent = employees.filter(emp => emp.cardCreated).length;
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const page = this.dataset.page;
+                    showPage(page);
+                });
+            });
+
+            // NIP Form
+            document.getElementById('nipForm').addEventListener('submit', handleNIPGeneration);
+            document.getElementById('copyNIP').addEventListener('click', copyNIP);
+
+            // Card creation
+            document.getElementById('employeeSelect').addEventListener('change', handleEmployeeSelect);
+            document.getElementById('employeePhoto').addEventListener('change', handlePhotoUpload);
+            document.getElementById('companyLogo').addEventListener('change', handleLogoUpload);
+            document.getElementById('generateCard').addEventListener('click', generateCard);
+
+            // Photo controls
+            document.getElementById('photoScale').addEventListener('input', updatePhotoControls);
+            document.getElementById('photoX').addEventListener('input', updatePhotoControls);
+            document.getElementById('photoY').addEventListener('input', updatePhotoControls);
+
+            // Export buttons
+            document.getElementById('exportPDF').addEventListener('click', exportToPDF);
+            document.getElementById('exportPNG').addEventListener('click', exportToPNG);
+            document.getElementById('exportCSV').addEventListener('click', exportToCSV);
+            document.getElementById('exportExcel').addEventListener('click', exportToExcel);
+
+            // Search
+            document.getElementById('searchEmployee').addEventListener('input', handleSearch);
+        }
+
+        // Show page
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.add('hidden');
+            });
+
+            // Show selected page
+            document.getElementById(pageId + '-page').classList.remove('hidden');
+            document.getElementById(pageId + '-page').classList.add('fade-in');
+
+            // Update navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`[data-page="${pageId}"]`).classList.add('active');
+        }
+
+        // Calculate Luhn check digit
+        function calculateCheckDigit(number) {
+            const digits = number.replace(/\D/g, '').split('').map(Number);
+            let sum = 0;
+            let isEven = false;
+
+            for (let i = digits.length - 1; i >= 0; i--) {
+                let digit = digits[i];
+                if (isEven) {
+                    digit *= 2;
+                    if (digit > 9) digit -= 9;
+                }
+                sum += digit;
+                isEven = !isEven;
+            }
+
+            return (10 - (sum % 10)) % 10;
+        }
+
+        // Generate NIP
+        function generateNIP(company, division, joinDate, location) {
+            const date = new Date(joinDate);
+            const yy = date.getFullYear().toString().slice(-2);
+            const mm = (date.getMonth() + 1).toString().padStart(2, '0');
+            
+            // Get next sequence number
+            const existingNIPs = employees.filter(emp => 
+                emp.nip.startsWith(`${company}-${division}-${yy}${mm}-${location}`)
+            );
+            const sequence = (existingNIPs.length + 1).toString().padStart(4, '0');
+            
+            // Calculate check digit
+            const baseNIP = `${company}${division}${yy}${mm}${location}${sequence}`;
+            const checkDigit = calculateCheckDigit(baseNIP);
+            
+            return `${company}-${division}-${yy}${mm}-${location}-${sequence}-${checkDigit}`;
+        }
+
+        // Handle NIP generation
+        function handleNIPGeneration(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const employeeData = {
+                name: document.getElementById('employeeName').value,
+                company: document.getElementById('company').value,
+                division: document.getElementById('division').value,
+                position: document.getElementById('position').value,
+                joinDate: document.getElementById('joinDate').value,
+                location: document.getElementById('location').value,
+                bankName: document.getElementById('bankName').value,
+                accountNumber: document.getElementById('accountNumber').value,
+                createdAt: new Date().toISOString(),
+                cardCreated: false
+            };
+
+            try {
+                // Generate NIP
+                const nip = generateNIP(
+                    employeeData.company,
+                    employeeData.division,
+                    employeeData.joinDate,
+                    employeeData.location
+                );
+
+                // Check for duplicates
+                if (employees.some(emp => emp.nip === nip)) {
+                    showAlert('NIP sudah ada dalam database!', 'error');
+                    return;
+                }
+
+                employeeData.nip = nip;
+                employees.push(employeeData);
+                localStorage.setItem('employees', JSON.stringify(employees));
+
+                // Display result
+                displayNIPResult(employeeData);
+                
+                // Update statistics and selects
+                updateStatistics();
+                updateEmployeeSelect();
+                updateEmployeeTable();
+                
+                showAlert('NIP berhasil dibuat!', 'success');
+                
+            } catch (error) {
+                showAlert('Gagal membuat NIP: ' + error.message, 'error');
+            }
+        }
+
+        // Display NIP result
+        function displayNIPResult(employee) {
+            document.getElementById('generatedNIP').textContent = employee.nip;
+            document.getElementById('resultName').textContent = employee.name;
+            document.getElementById('resultPosition').textContent = employee.position;
+            document.getElementById('resultDivision').textContent = divisionNames[employee.division];
+            document.getElementById('resultCompany').textContent = companyNames[employee.company];
+            document.getElementById('resultLocation').textContent = locationNames[employee.location];
+            document.getElementById('resultJoinDate').textContent = new Date(employee.joinDate).toLocaleDateString('id-ID');
+            
+            document.getElementById('nipResult').classList.remove('hidden');
+            currentEmployee = employee;
+        }
+
+        // Copy NIP
+        function copyNIP() {
+            const nip = document.getElementById('generatedNIP').textContent;
+            navigator.clipboard.writeText(nip).then(() => {
+                showAlert('NIP berhasil disalin!', 'success');
+            });
+        }
+
+        // Reset NIP form
+        function resetNIPForm() {
+            document.getElementById('nipForm').reset();
+            document.getElementById('nipResult').classList.add('hidden');
+            currentEmployee = null;
+        }
+
+        // Update employee select
+        function updateEmployeeSelect() {
+            const select = document.getElementById('employeeSelect');
+            select.innerHTML = '<option value="">Pilih karyawan dari database</option>';
+            
+            employees.forEach((emp, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `${emp.name} - ${emp.nip}`;
+                select.appendChild(option);
+            });
+        }
+
+        // Handle employee select
+        function handleEmployeeSelect(e) {
+            const index = e.target.value;
+            if (index === '') {
+                currentEmployee = null;
+                document.getElementById('generateCard').disabled = true;
+                return;
+            }
+
+            currentEmployee = employees[index];
+            document.getElementById('generateCard').disabled = false;
+            
+            // Update card preview with employee data
+            updateCardPreview();
+        }
+
+        // Handle photo upload
+        function handlePhotoUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    employeePhotoUrl = e.target.result;
+                    document.getElementById('photoControls').classList.add('active');
+                    updateCardPreview();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Handle logo upload
+        function handleLogoUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    companyLogoUrl = e.target.result;
+                    updateCardPreview();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Update photo controls
+        function updatePhotoControls() {
+            photoScale = parseFloat(document.getElementById('photoScale').value);
+            photoX = parseInt(document.getElementById('photoX').value);
+            photoY = parseInt(document.getElementById('photoY').value);
+            updateCardPreview();
+        }
+
+        // Update card preview
+        function updateCardPreview() {
+            if (!currentEmployee) return;
+
+            // Update front card
+            document.getElementById('companyNameFront').textContent = companyNames[currentEmployee.company];
+            document.getElementById('employeeNameCard').textContent = currentEmployee.name;
+            document.getElementById('positionCard').textContent = currentEmployee.position;
+            document.getElementById('divisionCard').textContent = divisionNames[currentEmployee.division];
+            document.getElementById('nipCard').textContent = currentEmployee.nip;
+
+            // Update back card
+            document.getElementById('companyNameBack').textContent = companyNames[currentEmployee.company];
+
+            // Update photo
+            const photoContainer = document.getElementById('photoContainer');
+            if (employeePhotoUrl) {
+                photoContainer.innerHTML = `<img src="${employeePhotoUrl}" alt="Employee" class="employee-photo" style="transform: scale(${photoScale}) translate(${photoX}px, ${photoY}px);">`;
+            }
+
+            // Update logo
+            const logoContainer = document.getElementById('logoContainer');
+            if (companyLogoUrl) {
+                logoContainer.innerHTML = `<img src="${companyLogoUrl}" alt="Logo" class="company-logo">`;
+            }
+        }
+
+        // Generate card
+        async function generateCard() {
+            if (!currentEmployee) return;
+
+            // Generate QR code if enabled
+            if (document.getElementById('includeQR').checked) {
+                const qrData = `NIP: ${currentEmployee.nip}\nNama: ${currentEmployee.name}\nJabatan: ${currentEmployee.position}`;
+                try {
+                    const canvas = document.createElement('canvas');
+                    await QRCode.toCanvas(canvas, qrData, {
+                        width: 120,
+                        margin: 1,
+                        color: {
+                            dark: '#FFFFFF',
+                            light: '#00000000'
+                        }
+                    });
+                    const qrUrl = canvas.toDataURL();
+                    document.getElementById('qrContainer').innerHTML = `<img src="${qrUrl}" alt="QR Code" class="qr-code">`;
+                } catch (error) {
+                    console.error('QR generation failed:', error);
+                }
+            } else {
+                document.getElementById('qrContainer').innerHTML = '';
+            }
+
+            // Mark card as created
+            currentEmployee.cardCreated = true;
+            const index = employees.findIndex(emp => emp.nip === currentEmployee.nip);
+            if (index !== -1) {
+                employees[index] = currentEmployee;
+                localStorage.setItem('employees', JSON.stringify(employees));
+            }
+
+            // Show export buttons
+            document.getElementById('exportButtons').classList.remove('hidden');
+            updateStatistics();
+            
+            showAlert('Kartu karyawan berhasil dibuat!', 'success');
+        }
+
+        // Export to PDF
+        async function exportToPDF() {
+            const { jsPDF } = window.jspdf;
+            
+            try {
+                // Create high-resolution versions
+                const frontCard = document.getElementById('cardFront').cloneNode(true);
+                const backCard = document.getElementById('cardBack').cloneNode(true);
+                
+                // Style for print
+                frontCard.classList.add('id-card-print');
+                backCard.classList.add('id-card-print');
+                frontCard.style.position = 'absolute';
+                frontCard.style.left = '-9999px';
+                backCard.style.position = 'absolute';
+                backCard.style.left = '-9999px';
+                
+                document.body.appendChild(frontCard);
+                document.body.appendChild(backCard);
+                
+                // Generate PDF
+                const pdf = new jsPDF({
+                    orientation: 'landscape',
+                    unit: 'mm',
+                    format: [85.6, 54]
+                });
+                
+                // Front card
+                const frontCanvas = await html2canvas(frontCard, { scale: 3, useCORS: true });
+                const frontImg = frontCanvas.toDataURL('image/png');
+                pdf.addImage(frontImg, 'PNG', 0, 0, 85.6, 54);
+                
+                // Back card
+                pdf.addPage();
+                const backCanvas = await html2canvas(backCard, { scale: 3, useCORS: true });
+                const backImg = backCanvas.toDataURL('image/png');
+                pdf.addImage(backImg, 'PNG', 0, 0, 85.6, 54);
+                
+                // Save
+                pdf.save(`${currentEmployee.name}_kartu_karyawan.pdf`);
+                
+                // Cleanup
+                document.body.removeChild(frontCard);
+                document.body.removeChild(backCard);
+                
+                showAlert('PDF berhasil diunduh!', 'success');
+                
+            } catch (error) {
+                showAlert('Gagal export PDF: ' + error.message, 'error');
+            }
+        }
+
+        // Export to PNG
+        async function exportToPNG() {
+            try {
+                const frontCard = document.getElementById('cardFront').cloneNode(true);
+                frontCard.classList.add('id-card-print');
+                frontCard.style.position = 'absolute';
+                frontCard.style.left = '-9999px';
+                document.body.appendChild(frontCard);
+                
+                const canvas = await html2canvas(frontCard, { scale: 3, useCORS: true });
+                const link = document.createElement('a');
+                link.download = `${currentEmployee.name}_kartu_depan.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+                
+                document.body.removeChild(frontCard);
+                showAlert('PNG berhasil diunduh!', 'success');
+                
+            } catch (error) {
+                showAlert('Gagal export PNG: ' + error.message, 'error');
+            }
+        }
+
+        // Export to CSV
+        function exportToCSV() {
+            const headers = ['NIP', 'Nama', 'Jabatan', 'Divisi', 'Perusahaan', 'Lokasi', 'Tanggal Masuk', 'Bank', 'No Rekening'];
+            const csvContent = [
+                headers.join(','),
+                ...employees.map(emp => [
+                    emp.nip,
+                    emp.name,
+                    emp.position,
+                    divisionNames[emp.division],
+                    companyNames[emp.company],
+                    locationNames[emp.location],
+                    emp.joinDate,
+                    emp.bankName || '',
+                    emp.accountNumber || ''
+                ].join(','))
+            ].join('\n');
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `database_karyawan_${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+            
+            showAlert('CSV berhasil diunduh!', 'success');
+        }
+
+        // Export to Excel
+        function exportToExcel() {
+            const ws = XLSX.utils.json_to_sheet(employees.map(emp => ({
+                'NIP': emp.nip,
+                'Nama': emp.name,
+                'Jabatan': emp.position,
+                'Divisi': divisionNames[emp.division],
+                'Perusahaan': companyNames[emp.company],
+                'Lokasi': locationNames[emp.location],
+                'Tanggal Masuk': emp.joinDate,
+                'Bank': emp.bankName || '',
+                'No Rekening': emp.accountNumber || ''
+            })));
+            
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Karyawan');
+            XLSX.writeFile(wb, `database_karyawan_${new Date().toISOString().split('T')[0]}.xlsx`);
+            
+            showAlert('Excel berhasil diunduh!', 'success');
+        }
+
+        // Update employee table
+        function updateEmployeeTable() {
+            const tbody = document.getElementById('employeeTableBody');
+            
+            if (employees.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-white/50">Belum ada data karyawan</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = employees.map((emp, index) => `
+                <tr class="border-b border-white/10 hover:bg-white/5">
+                    <td class="py-3 px-4 font-mono text-sm">${emp.nip}</td>
+                    <td class="py-3 px-4">${emp.name}</td>
+                    <td class="py-3 px-4">${emp.position}</td>
+                    <td class="py-3 px-4">${divisionNames[emp.division]}</td>
+                    <td class="py-3 px-4">${companyNames[emp.company]}</td>
+                    <td class="py-3 px-4">${new Date(emp.joinDate).toLocaleDateString('id-ID')}</td>
+                    <td class="py-3 px-4">
+                        <button onclick="deleteEmployee(${index})" class="text-red-400 hover:text-red-300 text-sm">
+                            🗑️ Hapus
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Delete employee
+        function deleteEmployee(index) {
+            if (confirm('Yakin ingin menghapus data karyawan ini?')) {
+                employees.splice(index, 1);
+                localStorage.setItem('employees', JSON.stringify(employees));
+                updateEmployeeTable();
+                updateEmployeeSelect();
+                updateStatistics();
+                showAlert('Data karyawan berhasil dihapus!', 'success');
+            }
+        }
+
+        // Handle search
+        function handleSearch(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const filteredEmployees = employees.filter(emp => 
+                emp.name.toLowerCase().includes(searchTerm) || 
+                emp.nip.toLowerCase().includes(searchTerm)
+            );
+            
+            const tbody = document.getElementById('employeeTableBody');
+            
+            if (filteredEmployees.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-white/50">Tidak ada data yang cocok</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = filteredEmployees.map((emp, index) => `
+                <tr class="border-b border-white/10 hover:bg-white/5">
+                    <td class="py-3 px-4 font-mono text-sm">${emp.nip}</td>
+                    <td class="py-3 px-4">${emp.name}</td>
+                    <td class="py-3 px-4">${emp.position}</td>
+                    <td class="py-3 px-4">${divisionNames[emp.division]}</td>
+                    <td class="py-3 px-4">${companyNames[emp.company]}</td>
+                    <td class="py-3 px-4">${new Date(emp.joinDate).toLocaleDateString('id-ID')}</td>
+                    <td class="py-3 px-4">
+                        <button onclick="deleteEmployee(${employees.indexOf(emp)})" class="text-red-400 hover:text-red-300 text-sm">
+                            🗑️ Hapus
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Show alert
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `${type === 'success' ? 'success-alert' : 'error-alert'} p-4 rounded-lg shadow-lg slide-in`;
+            alert.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span>${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-lg">&times;</button>
+                </div>
+            `;
+            
+            alertContainer.appendChild(alert);
+            
+            setTimeout(() => {
+                if (alert.parentElement) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'971fa4c8757dd47b',t:'MTc1NTY2OTM0Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
